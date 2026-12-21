@@ -11,11 +11,8 @@ import * as bcrypt from "bcryptjs";
 import { HydratedDocument } from "mongoose";
 import { shapeIntoMongooseObjectId } from "../libs/config";
 import nodemailer from "nodemailer";
-import sgMail from "@sendgrid/mail";
-import axios from "axios";
 import { MailtrapTransport } from "mailtrap";
 
-sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
 class MemberService {
   private readonly memberModel;
   constructor() {
@@ -225,6 +222,7 @@ class MemberService {
   public async getUsers(): Promise<Member[]> {
     const result = await this.memberModel
       .find({ memberType: MemberType.USER })
+      .lean()
       .exec();
     if (!result.length)
       throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
@@ -238,6 +236,7 @@ class MemberService {
     input._id = shapeIntoMongooseObjectId(input._id);
     const result = await this.memberModel
       .findByIdAndUpdate({ _id: input._id }, input, { new: true })
+      .lean()
       .exec();
     if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED);
     return {
@@ -248,31 +247,24 @@ class MemberService {
 
   // Helper function to send the verification code email
   public async sendVerificationCodeEmail(email: string, code: string) {
-    console.log("Recipient Email:", email);
+    const token = process.env.MAILTRAP_TOKEN;
+    if (!token) throw new Error("MAILTRAP_TOKEN is not set");
 
-    const TOKEN = "c2ac73cdc1d9ddf762e3ef4a9178ac41";
-    const transport = nodemailer.createTransport(
-      MailtrapTransport({
-        token: TOKEN,
-      })
-    );
-
-    const sender = {
-      address: "hello@demomailtrap.com",
-      name: "Mailtrap Test",
-    };
-    const recipients = ["h.hamidov77777@gmail.com"];
+    const transport = nodemailer.createTransport(MailtrapTransport({ token }));
 
     try {
-      const result = transport.sendMail({
-        from: sender,
-        to: recipients,
+      // await so that sending errors are caught below
+      const result = await transport.sendMail({
+        from: {
+          address: process.env.MAIL_FROM_ADDRESS ?? "hello@demomailtrap.com",
+          name: process.env.MAIL_FROM_NAME ?? "Dambog",
+        },
+        to: [email], // send to the member who asked for the code
         subject: "Your Verification Code",
         html: `<p>Please use the following code to verify your email:</p>
              <h2>${code}</h2>
              <p>This code will expire in 10 minutes.</p>`,
       });
-      console.log("Verification email sent:", result);
       return result;
     } catch (error) {
       console.error("Error sending verification email:", error);

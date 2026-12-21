@@ -23,7 +23,13 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("./uploads"));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(cors({ credentials: true, origin: true }));
+// Only allow the frontend URL(s) from .env to send cookies; any origin in development
+app.use(
+  cors({
+    credentials: true,
+    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",") : true,
+  })
+);
 app.use(cookieParser());
 app.use(morgan(MORGAN_FORMAT));
 /** 2-Sessions **/
@@ -34,7 +40,7 @@ app.use(
       maxAge: 1000 * 3600 * 6, // 6 hours
     },
     store: store,
-    resave: true, // vaqtni yangilaydi
+    resave: true, // refreshes the session expiry
     saveUninitialized: true,
   })
 );

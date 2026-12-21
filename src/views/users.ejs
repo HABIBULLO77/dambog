@@ -103,14 +103,14 @@
           <tbody class="text-green-200">
             <tr>
                 <td><%= key + 1 %></td>
-                <td><%= value._doc.memberNick %></td> <!-- Accessing _doc property -->
-                <td><%= value._doc.memberEmail %></td> <!-- Accessing _doc property -->
-                <td><%= value._doc.memberPhone %></td>
+                <td><%= value.memberNick %></td>
+                <td><%= value.memberEmail %></td>
+                <td><%= value.memberPhone %></td>
               <td>
-                <select class="member-status" id="<%= value._doc._id %>">
-                    <option value="ACTIVE" <%= value._doc.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
-                    <option value="BLOCK" <%= value._doc.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
-                    <option value="DELETE" <%= value._doc.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
+                <select class="member-status" id="<%= value._id %>">
+                    <option value="ACTIVE" <%= value.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
+                    <option value="BLOCK" <%= value.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
+                    <option value="DELETE" <%= value.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
                 </select>
               </td>
             </tr>
