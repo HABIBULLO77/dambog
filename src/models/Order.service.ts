@@ -74,14 +74,17 @@ class OrderService {
     orderId: ObjectId,
     input: OrderItemInput[]
   ): Promise<void> {
-    const promisedList = input.map(async (item: OrderItemInput) => {
-      item.orderId = orderId;
-      item.productId = shapeIntoMongooseObjectId(item.productId);
-      await this.orderItemModel.create(item);
-      return "INSERTED";
-    });
-    const orderItemsState = await Promise.all(promisedList);
-    console.log("orderItemsState:", orderItemsState);
+    if (!input.length) return;
+
+    // Build new objects instead of changing the caller's input
+    const orderItems = input.map((item: OrderItemInput) => ({
+      ...item,
+      orderId,
+      productId: shapeIntoMongooseObjectId(item.productId),
+    }));
+
+    // One database call for all items instead of one call per item
+    await this.orderItemModel.insertMany(orderItems);
   }
 
   public async getMyOrders(
