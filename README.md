@@ -69,6 +69,7 @@ npm run start:dev
 | POST | `/member/logout` | ✓ | Log out |
 | GET | `/member/detail` | ✓ | Current member |
 | POST | `/member/update` | ✓ | Update profile (multipart, `memberImage`) |
+| GET | `/member/shop` | – | Shop owner profile (shown on the home page) |
 | GET | `/member/top-users` | – | Top members |
 | GET | `/product/all` | – | Products (`page`, `limit`, `order`, `search`) |
 | GET | `/product/:id` | optional | Product detail (counts a view when logged in) |
@@ -91,7 +92,7 @@ npm run start:dev
 
 ## Roadmap
 
-- [ ] Rename leftover "restaurant" naming to "shop" (member type, product collections)
+- [x] Rename leftover "restaurant" naming to "shop" (member type, unused product enums)
 - [ ] Unit and API tests (Jest + Supertest)
 - [ ] Deploy (Render / Railway) with MongoDB Atlas and cloud image storage
 - [ ] Docker setup

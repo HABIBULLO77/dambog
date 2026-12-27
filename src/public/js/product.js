@@ -48,7 +48,7 @@ productForm.addEventListener("submit", function (e) {
     isValid = false;
   }
 
-  // Check if dish volume is selected
+  // Check if product size is selected
   const productSizeInput = document.getElementById("productSize");
   if (!productSizeInput.value.trim()) {
     showErrorMessage("productSize-error");
