@@ -4,7 +4,7 @@ import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
 import { ProductInput, ProductInquiry } from "../libs/types/product";
 import { AdminRequest, ExtendedRequest } from "../libs/types/member";
-import { ProductCollection, ProductType } from "../libs/enums/product.enum";
+import { ProductType } from "../libs/enums/product.enum";
 import { shapeIntoMongooseObjectId } from "../libs/config";
 
 const productService = new ProductService();
