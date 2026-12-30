@@ -19,6 +19,14 @@ const store = new MongoDBStore({
 
 /** 1-Entrance **/
 const app = express();
+// Render, Railway etc. put the app behind a proxy: trust it so secure cookies work
+app.set("trust proxy", 1);
+
+// Health check for the hosting platform (and a quick way to see the server is up)
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/uploads", express.static("./uploads"));
 app.use(express.urlencoded({ extended: true }));
@@ -38,6 +46,8 @@ app.use(
     secret: String(process.env.SESSION_SECRET),
     cookie: {
       maxAge: 1000 * 3600 * 6, // 6 hours
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production", // HTTPS only in production
     },
     store: store,
     resave: true, // refreshes the session expiry
